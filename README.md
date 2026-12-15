@@ -1,5 +1,10 @@
 # Fade Launcher
 
+![Sürüm](https://img.shields.io/badge/sürüm-0.2.1%20beta-5da032)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-0078d4)
+![Tauri](https://img.shields.io/badge/Tauri-2-24c8db)
+![React](https://img.shields.io/badge/React-19-61dafb)
+
 Modern, hızlı ve sade bir Minecraft launcher'ı. Windows için Rust (Tauri) ve React ile yazıldı.
 
 > Beta sürümü: şu an 0.2.1. Hataları bildirirseniz düzeltmeye devam ediyorum.
@@ -13,16 +18,31 @@ En son sürümü indir ve çalıştır:
 Kurulum dosyası, uygulamayı bu sürümden sonra kendiliğinden günceller. Yeni sürüm çıktığında
 uygulama açılırken arka planda indirir ve kurar; tekrar setup indirmene gerek kalmaz.
 
+## Ekran görüntüleri
+
+| Ana Sayfa | Profiller |
+| --- | --- |
+| ![Ana Sayfa](docs/screenshots/home.png) | ![Profiller](docs/screenshots/profiles.png) |
+| **Modlar (Modrinth)** | **Hesaplar** |
+| ![Modlar](docs/screenshots/mods.png) | ![Hesaplar](docs/screenshots/accounts.png) |
+| **Yeni profil** | **Ayarlar** |
+| ![Yeni profil](docs/screenshots/profile-new.png) | ![Ayarlar](docs/screenshots/settings.png) |
+
+**Temalar**
+
+![Temalar](docs/screenshots/settings-themes.png)
+
 ## Özellikler
 
 ### Profiller
 - Her profil kendi klasöründe saklanır; profiller birbirini etkilemez.
 - İstediğin Minecraft sürümünü seçebilirsin.
-- **Vanilla, Fabric, Forge, NeoForge ve Quilt** desteklenir.
+- **Vanilla, Fabric, Forge ve NeoForge** desteklenir.
 - Profil oluşturma, düzenleme, kopyalama ve silme.
 - Kurulum ilerlemesini hız, kalan süre ve dosya sayısıyla canlı izleme.
 - Kurulumu istediğin an iptal etme; yarım kalan dosyalar sonraki denemede onarılır.
 - Oyun dosyalarını doğrulama ve eksik dosyaları yeniden indirme.
+- Profil klasörünü tek tıkla açma ve dosyalara göz atma.
 
 ### Hesaplar
 - **Microsoft** hesabı ile giriş (cihaz kodu akışı).
@@ -38,6 +58,7 @@ uygulama açılırken arka planda indirir ve kurar; tekrar setup indirmene gerek
 - **Modrinth modpack** (`.mrpack`) kurulumu; override dosyaları ve bağımlılıklar otomatik işlenir.
 - Kurulu içerik: aktif/pasif yapma, tek tek güncelleme, **tümünü güncelleme** ve silme (onaylı).
 - Hata mesajlarını tek tıkla kopyalama.
+- Not: CurseForge modpack kurulumu henüz yok. CurseForge'da mod, shader ve resource pack kurulabilir.
 
 ### Oyun
 - Java'yı otomatik seçme; uygun sürüm yoksa Mojang Java çalışma zamanını indirme.
