@@ -90,6 +90,27 @@ uygulama açılırken arka planda indirir ve kurar; tekrar setup indirmene gerek
   Bu durumda **Ek bilgi** → **Yine de çalıştır** seçeneğini kullan.
 - Launcher verileri `%APPDATA%\.fadelauncher` klasöründe tutulur.
 
+## Virüs taraması
+
+Kurulum dosyası VirusTotal'da **65 antivirüs motorundan 1'i** tarafından işaretleniyor
+(SecureAge, Static ML → "Malicious"). Diğer 64 motor temiz sonuç veriyor.
+
+Bu bir yanlış alarmdır. İmzasız NSIS kurulum dosyalarında SecureAge'ın bu tür yanlış alarmları
+bilinen bir sorundur. Dosya kendi kaynak kodumuzdan yerelde derlenir; kurulum dosyasına
+ek bir bileşen eklenmez.
+
+İndirdiğin dosyanın doğru olduğunu SHA-256 ile kontrol edebilirsin (0.2.1):
+
+```
+3e4499674540d9af970ce514a7345ff8ea7b30e84538243c9e302395cb18cd68
+```
+
+PowerShell'de kontrol:
+
+```powershell
+Get-FileHash "Fade Launcher_0.2.1_x64-setup.exe" -Algorithm SHA256
+```
+
 ## Geliştirme
 
 Gereksinimler: Node.js 20+, Rust 1.90+ ve Windows'ta Visual Studio C++ derleme araçları.
