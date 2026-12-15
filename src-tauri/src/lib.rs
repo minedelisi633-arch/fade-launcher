@@ -109,11 +109,39 @@ fn init_tracing() {
         .try_init();
 }
 
+/// Acilista guncelleme kontrol eder; varsa arka planda indirip kurar.
+/// Hata uygulamanin acilmasini engellemez, yalnizca loga yazilir.
+fn spawn_auto_update(app: tauri::AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        use tauri_plugin_updater::UpdaterExt;
+
+        let updater = match app.updater() {
+            Ok(updater) => updater,
+            Err(error) => {
+                tracing::warn!(%error, "guncelleme denetleyicisi baslatilamadi");
+                return;
+            }
+        };
+
+        match updater.check().await {
+            Ok(Some(update)) => {
+                tracing::info!(version = %update.version, "guncelleme bulundu, indiriliyor");
+                if let Err(error) = update.download_and_install(|_, _| {}, || {}).await {
+                    tracing::warn!(%error, "guncelleme kurulamadi");
+                }
+            }
+            Ok(None) => tracing::info!("guncelleme yok"),
+            Err(error) => tracing::warn!(%error, "guncelleme kontrol edilemedi"),
+        }
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     init_tracing();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let data_dir = prepare_data_root(app)?;
             let legacy_dir = app.path().data_dir()?.join("dev.fade.launcher");
@@ -126,6 +154,7 @@ pub fn run() {
             );
 
             app.manage(state);
+            spawn_auto_update(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

@@ -51,7 +51,7 @@ export default function App() {
   const [launching, setLaunching] = useState<string | null>(null);
   const [launchMessage, setLaunchMessage] = useState<string | null>(null);
   const [jobs, setJobs] = useState<Record<string, InstallProgress>>({});
-  const [version, setVersion] = useState("0.2.0");
+  const [version, setVersion] = useState("0.2.1");
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [announcementFeed, setAnnouncementFeed] = useState<AnnouncementFeed | null>(null);

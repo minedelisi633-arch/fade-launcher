@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Fade Launcher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "dev.fade.launcher",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -26,8 +26,20 @@
       "csp": "default-src 'self'; img-src 'self' data: https://cdn.modrinth.com https://cdn-raw.modrinth.com https://media.forgecdn.net https://mediafilez.forgecdn.net https://edge.forgecdn.net https://mc-heads.net https://textures.minecraft.net https://skins.minecraft.net http://textures.minecraft.net http://skinsystem.ely.by; style-src 'self' 'unsafe-inline'"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwODJDMEZCQTdFNThEMkMKUldRc2plV24rOENDa04vaFlvdng0YzgrOGxRRlhLOVhpa09RSUpUcGE5aWkxWmZYY2NvcjY5dSsK",
+      "endpoints": [
+        "https://github.com/minedelisi633-arch/fade-launcher/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "icon": [
       "icons/32x32.png",
