@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/*
+ * Merkezi tema sistemi.
+ * Bilesenler yalnizca asagidaki degiskenlerden renk alir:
+ *   --ink-950 .. --ink-700   yuzey renkleri (sidebar, kart, modal, input)
+ *   --fade-500, --fade-400   ana vurgu rengi (buton, odak)
+ *   --glow                   ikincil vurgu rengi (rozet, durum)
+ * Isaret/kenarlik yogunluk siniflari temaya gore deger alir.
+ */
+@theme {
+  --color-ink-950: #06080f;
+  --color-ink-900: #0a0d16;
+  --color-ink-850: #0e121e;
+  --color-ink-800: #121826;
+  --color-ink-700: #1b2333;
+  --color-fade-200: #cabfff;
+  --color-fade-300: #ab9dff;
+  --color-fade-400: #8b7bff;
+  --color-fade-500: #6d5bf5;
+  --color-cyan-glow: #43e6d8;
+
+  --color-fg-base: #e7eaf3;
+  --color-fg-strong: #ffffff;
+  --color-fg-90: rgb(231 234 243 / 0.9);
+  --color-fg-85: rgb(231 234 243 / 0.85);
+  --color-fg-80: rgb(231 234 243 / 0.8);
+  --color-fg-70: rgb(231 234 243 / 0.7);
+  --color-fg-65: rgb(231 234 243 / 0.65);
+  --color-fg-60: rgb(231 234 243 / 0.6);
+  --color-fg-55: rgb(231 234 243 / 0.55);
+  --color-fg-50: rgb(231 234 243 / 0.5);
+  --color-fg-45: rgb(231 234 243 / 0.45);
+  --color-fg-40: rgb(231 234 243 / 0.4);
+  --color-fg-35: rgb(231 234 243 / 0.35);
+  --color-fg-30: rgb(231 234 243 / 0.3);
+  --color-fg-25: rgb(231 234 243 / 0.25);
+  --color-fg-20: rgb(231 234 243 / 0.2);
+
+  --color-bg-2: rgb(255 255 255 / 0.02);
+  --color-bg-3: rgb(255 255 255 / 0.03);
+  --color-bg-4: rgb(255 255 255 / 0.04);
+  --color-bg-5: rgb(255 255 255 / 0.05);
+  --color-bg-6: rgb(255 255 255 / 0.06);
+  --color-bg-7: rgb(255 255 255 / 0.07);
+  --color-bg-10: rgb(255 255 255 / 0.1);
+
+  --color-line-5: rgb(255 255 255 / 0.05);
+  --color-line-8: rgb(255 255 255 / 0.08);
+  --color-line-10: rgb(255 255 255 / 0.1);
+  --color-line-15: rgb(255 255 255 / 0.15);
+  --color-line-20: rgb(255 255 255 / 0.2);
+  --color-line-25: rgb(255 255 255 / 0.25);
+
+  --color-danger: #fca5a5;
+  --color-danger-bg: rgb(239 68 68 / 0.1);
+  --color-danger-line: rgb(239 68 68 / 0.25);
+  --color-danger-solid: #ef4444;
+  --color-warn: #fcd34d;
+  --color-warn-bg: rgb(245 158 11 / 0.1);
+  --color-warn-line: rgb(245 158 11 / 0.25);
+  --color-warn-solid: #f59e0b;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  --font-sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Gece: koyu mavi (varsayilan) */
+html[data-theme="midnight"] {
+  color-scheme: dark;
+}
+
+/* Minecraft: ana tema. Cim yesili vurgu, toprak/kahverengi yuzeyler, elmas parlakligi. */
+html[data-theme="minecraft"] {
+  color-scheme: dark;
+  --color-ink-950: #17120c;
+  --color-ink-900: #1f1912;
+  --color-ink-850: #292017;
+  --color-ink-800: #34291c;
+  --color-ink-700: #453625;
+  --color-fade-200: #d9f2bc;
+  --color-fade-300: #a8e063;
+  --color-fade-400: #7cc24a;
+  --color-fade-500: #5da032;
+  --color-cyan-glow: #4fe3d0;
+}
+
+/* Mor: koyu mor ve pembe */
+html[data-theme="violet"] {
+  color-scheme: dark;
+  --color-ink-950: #100722;
+  --color-ink-900: #150a2b;
+  --color-ink-850: #1b0e35;
+  --color-ink-800: #221242;
+  --color-ink-700: #2f1a58;
+  --color-fade-400: #c48bff;
+  --color-fade-500: #9b4dff;
+  --color-cyan-glow: #ff86d8;
+}
+
+/* Zumrut: koyu yesil */
+html[data-theme="emerald"] {
+  color-scheme: dark;
+  --color-ink-950: #04100c;
+  --color-ink-900: #061611;
+  --color-ink-850: #081d17;
+  --color-ink-800: #0b251d;
+  --color-ink-700: #123528;
+  --color-fade-400: #52e0a3;
+  --color-fade-500: #16b97a;
+  --color-cyan-glow: #67e8f9;
+}
+
+/*
+ * Gunduz: acik tema.
+ * Isaret rengi koyu olur; boylece tum "fg/bg/line" siniflari okunur kalir.
+ * Girintili (ink) yuzeyler acik gri/beyazdir.
+ */
+html[data-theme="daylight"] {
+  color-scheme: light;
+  --color-ink-950: #dde3ef;
+  --color-ink-900: #eef1f7;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #e4e9f3;
+  --color-ink-700: #d3dae8;
+  --color-fade-400: #5a45c9;
+  --color-fade-500: #4634b8;
+  --color-cyan-glow: #0d9488;
+
+  --color-fg-base: #131a26;
+  --color-fg-strong: #131a26;
+  --color-fg-90: rgb(19 26 38 / 0.9);
+  --color-fg-85: rgb(19 26 38 / 0.85);
+  --color-fg-80: rgb(19 26 38 / 0.8);
+  --color-fg-70: rgb(19 26 38 / 0.7);
+  --color-fg-65: rgb(19 26 38 / 0.65);
+  --color-fg-60: rgb(19 26 38 / 0.6);
+  --color-fg-55: rgb(19 26 38 / 0.55);
+  --color-fg-50: rgb(19 26 38 / 0.5);
+  --color-fg-45: rgb(19 26 38 / 0.45);
+  --color-fg-40: rgb(19 26 38 / 0.4);
+  --color-fg-35: rgb(19 26 38 / 0.35);
+  --color-fg-30: rgb(19 26 38 / 0.3);
+  --color-fg-25: rgb(19 26 38 / 0.25);
+  --color-fg-20: rgb(19 26 38 / 0.2);
+
+  --color-bg-2: rgb(19 26 38 / 0.03);
+  --color-bg-3: rgb(19 26 38 / 0.04);
+  --color-bg-4: rgb(19 26 38 / 0.05);
+  --color-bg-5: rgb(19 26 38 / 0.06);
+  --color-bg-6: rgb(19 26 38 / 0.07);
+  --color-bg-7: rgb(19 26 38 / 0.08);
+  --color-bg-10: rgb(19 26 38 / 0.12);
+
+  --color-line-5: rgb(19 26 38 / 0.08);
+  --color-line-8: rgb(19 26 38 / 0.12);
+  --color-line-10: rgb(19 26 38 / 0.16);
+  --color-line-15: rgb(19 26 38 / 0.22);
+  --color-line-20: rgb(19 26 38 / 0.28);
+  --color-line-25: rgb(19 26 38 / 0.34);
+
+  --color-fade-200: #4634b8;
+  --color-fade-300: #5a45c9;
+  --color-danger: #b91c1c;
+  --color-danger-bg: rgb(185 28 28 / 0.08);
+  --color-danger-line: rgb(185 28 28 / 0.35);
+  --color-danger-solid: #dc2626;
+  --color-warn: #92400e;
+  --color-warn-bg: rgb(217 119 6 / 0.1);
+  --color-warn-line: rgb(217 119 6 / 0.35);
+  --color-warn-solid: #d97706;
+  --color-scrim: rgb(30 35 55 / 0.35);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-ink-900);
+  color: var(--color-fg-base);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-20) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-fade-500) 40%, transparent);
+}
+
+/* Sayfa gecisleri: kisa ve sade. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: fade-up 0.22s ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-enter {
+  animation: modal-in 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .modal-enter {
+    animation: none;
+  }
+}
+
+/* RAM kaydiricilari */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-ink-700);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: var(--color-fade-400);
+  border: 2px solid var(--color-ink-900);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+}
