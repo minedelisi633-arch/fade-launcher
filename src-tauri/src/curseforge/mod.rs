@@ -117,6 +117,13 @@ struct RawLogo {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct RawLinks {
+    #[serde(default)]
+    website_url: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct RawMod {
     id: u64,
     #[serde(default)]
@@ -127,6 +134,8 @@ struct RawMod {
     authors: Vec<RawAuthor>,
     #[serde(default)]
     logo: Option<RawLogo>,
+    #[serde(default)]
+    links: Option<RawLinks>,
     #[serde(default)]
     download_count: f64,
     #[serde(default)]
@@ -184,6 +193,7 @@ pub struct CfHit {
     pub name: String,
     pub summary: String,
     pub icon_url: Option<String>,
+    pub website_url: Option<String>,
     pub downloads: u64,
     pub author: String,
     pub project_type: String,
@@ -395,6 +405,7 @@ pub async fn search(
                 name: item.name,
                 summary: item.summary,
                 icon_url: item.logo.and_then(|logo| logo.thumbnail_url),
+                website_url: item.links.and_then(|links| links.website_url),
                 downloads: item.download_count as u64,
                 author: item
                     .authors

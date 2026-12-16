@@ -380,6 +380,7 @@ export interface CurseForgeHit {
   name: string;
   summary: string;
   iconUrl: string | null;
+  websiteUrl: string | null;
   downloads: number;
   author: string;
   projectType: string;

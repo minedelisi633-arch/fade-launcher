@@ -46,6 +46,7 @@ export const api = {
   ping: () => invoke<string>("ping"),
   appInfo: () => invoke<AppInfo>("app_info"),
   healthReport: () => invoke<HealthReport>("health_report"),
+  openUrl: (url: string) => invoke<void>("open_url", { url }),
 
   minecraftVersions: () => invoke<VersionList>("minecraft_versions"),
 

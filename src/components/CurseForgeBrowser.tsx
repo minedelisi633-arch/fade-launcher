@@ -374,6 +374,36 @@ export function CurseForgeBrowser({
               </p>
             )}
 
+            {files?.some((file) => !file.downloadUrl) && (
+              <div className="rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-[11px] leading-relaxed text-warn">
+                <p>
+                  “İndirilemez” yazan dosyalar için yazar CurseForge'da üçüncü
+                  taraf indirmeye izin vermemiş. Bu dosyalar API üzerinden
+                  indirilemez.
+                </p>
+                {detail.websiteUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = detail.websiteUrl;
+                      if (url) {
+                        void api
+                          .openUrl(url)
+                          .catch((err) => setError(String(err)));
+                      }
+                    }}
+                    className="mt-1.5 rounded-md border border-warn-line bg-bg-2 px-2 py-1 text-[11px] text-fg-80 transition hover:text-fg-strong"
+                  >
+                    CurseForge sayfasında aç
+                  </button>
+                )}
+                <p className="mt-1.5 text-warn/70">
+                  Dosyayı siteden indirip profildeki ilgili klasöre koyun
+                  (mods, resourcepacks veya shaderpacks).
+                </p>
+              </div>
+            )}
+
             {filesLoading ? (
               <p className="text-[11px] text-fg-30">Dosyalar yükleniyor…</p>
             ) : !files || files.length === 0 ? (
@@ -404,6 +434,11 @@ export function CurseForgeBrowser({
                         !profile ||
                         !file.downloadUrl ||
                         detail.projectType === "modpack"
+                      }
+                      title={
+                        !file.downloadUrl && detail.projectType !== "modpack"
+                          ? "Yazar üçüncü taraf indirmeye izin vermemiş"
+                          : undefined
                       }
                       onClick={() => install(detail, file)}
                     >

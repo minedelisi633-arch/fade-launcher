@@ -411,6 +411,103 @@ export function ModsView({
     </div>
   );
 
+  const installedCard = (
+    <Card className="mt-6 p-5">
+      <SectionTitle
+        title={`Kurulu içerik${profile ? ` · ${profile.name}` : ""}`}
+        hint="Aktif/pasif durumu, güncelleme ve silme."
+        action={
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<IconRefresh className="h-3.5 w-3.5" />}
+              onClick={() => void updateAll()}
+              disabled={
+                updatingAll !== null ||
+                !installed.some((item) => !item.projectId.startsWith("file:"))
+              }
+            >
+              {updatingAll
+                ? `Güncelleniyor… (${updatingAll.done}/${updatingAll.total})`
+                : "Tümünü güncelle"}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<IconRefresh className="h-3.5 w-3.5" />}
+              onClick={loadInstalled}
+              disabled={!profileId || updatingAll !== null}
+            >
+              Yenile
+            </Button>
+          </div>
+        }
+      />
+
+      {installed.length === 0 ? (
+        <p className="py-4 text-center text-xs text-fg-30">
+          Bu profilde kayıtlı içerik yok.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line-5">
+          {installed.map((item) => (
+            <li key={item.id} className="flex items-center gap-3 py-3">
+              {item.iconUrl ? (
+                <img
+                  src={item.iconUrl}
+                  alt=""
+                  className="h-8 w-8 shrink-0 rounded-md object-cover"
+                />
+              ) : (
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-bg-5 text-[10px] text-fg-40">
+                  {initials(item.name)}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs text-fg-80">{item.name}</p>
+                <p className="truncate text-[11px] text-fg-30">
+                  {item.projectType} · {item.versionNumber} · {item.filename}
+                </p>
+              </div>
+              <Badge tone={item.enabled ? "ok" : "warn"}>
+                {item.enabled ? "Aktif" : "Pasif"}
+              </Badge>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy === item.id}
+                onClick={() => toggle(item)}
+              >
+                {item.enabled ? "Pasif yap" : "Aktif yap"}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={
+                  busy === item.id ||
+                  updatingAll !== null ||
+                  item.projectId.startsWith("file:")
+                }
+                onClick={() => updateItem(item)}
+              >
+                Güncelle
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`${item.name} sil`}
+                disabled={busy === item.id}
+                onClick={() => setDeleteTarget(item)}
+                icon={<IconTrash className="h-3.5 w-3.5" />}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+
   if (source === "curseforge") {
     return (
       <PageShell
@@ -463,6 +560,15 @@ export function ModsView({
           </div>
         </div>
 
+        {profile &&
+          profile.loader === "vanilla" &&
+          (tab === "mod" || tab === "modpack") && (
+            <p className="mb-4 rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-[11px] text-warn">
+              {profile.name} profili Vanilla. Mod veya modpack kurmak için
+              Fabric, Forge ya da NeoForge profili seçin.
+            </p>
+          )}
+
         <CurseForgeBrowser
           profile={profile}
           tab={tab}
@@ -474,6 +580,8 @@ export function ModsView({
             await onReload();
           }}
         />
+
+        {installedCard}
       </PageShell>
     );
   }
@@ -624,6 +732,15 @@ export function ModsView({
         </p>
       )}
 
+      {profile &&
+        profile.loader === "vanilla" &&
+        (tab === "mod" || tab === "modpack") && (
+          <p className="mb-4 rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-[11px] text-warn">
+            {profile.name} profili Vanilla. Mod veya modpack kurmak için
+            Fabric, Forge ya da NeoForge profili seçin.
+          </p>
+        )}
+
       {(loading || (!result && !error)) && (
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -739,100 +856,7 @@ export function ModsView({
         </>
       )}
 
-      <Card className="mt-6 p-5">
-        <SectionTitle
-          title={`Kurulu içerik${profile ? ` · ${profile.name}` : ""}`}
-          hint="Aktif/pasif durumu, güncelleme ve silme."
-          action={
-            <div className="flex items-center gap-1.5">
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<IconRefresh className="h-3.5 w-3.5" />}
-                onClick={() => void updateAll()}
-                disabled={
-                  updatingAll !== null ||
-                  !installed.some((item) => !item.projectId.startsWith("file:"))
-                }
-              >
-                {updatingAll
-                  ? `Güncelleniyor… (${updatingAll.done}/${updatingAll.total})`
-                  : "Tümünü güncelle"}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<IconRefresh className="h-3.5 w-3.5" />}
-                onClick={loadInstalled}
-                disabled={!profileId || updatingAll !== null}
-              >
-                Yenile
-              </Button>
-            </div>
-          }
-        />
-
-        {installed.length === 0 ? (
-          <p className="py-4 text-center text-xs text-fg-30">
-            Bu profilde kayıtlı içerik yok.
-          </p>
-        ) : (
-          <ul className="divide-y divide-line-5">
-            {installed.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 py-3">
-                {item.iconUrl ? (
-                  <img
-                    src={item.iconUrl}
-                    alt=""
-                    className="h-8 w-8 shrink-0 rounded-md object-cover"
-                  />
-                ) : (
-                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-bg-5 text-[10px] text-fg-40">
-                    {initials(item.name)}
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-fg-80">{item.name}</p>
-                  <p className="truncate text-[11px] text-fg-30">
-                    {item.projectType} · {item.versionNumber} · {item.filename}
-                  </p>
-                </div>
-                <Badge tone={item.enabled ? "ok" : "warn"}>
-                  {item.enabled ? "Aktif" : "Pasif"}
-                </Badge>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy === item.id}
-                  onClick={() => toggle(item)}
-                >
-                  {item.enabled ? "Pasif yap" : "Aktif yap"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={
-                    busy === item.id ||
-                    updatingAll !== null ||
-                    item.projectId.startsWith("file:")
-                  }
-                  onClick={() => updateItem(item)}
-                >
-                  Güncelle
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${item.name} sil`}
-                  disabled={busy === item.id}
-                  onClick={() => setDeleteTarget(item)}
-                  icon={<IconTrash className="h-3.5 w-3.5" />}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {installedCard}
 
       <Modal
         open={detail !== null}

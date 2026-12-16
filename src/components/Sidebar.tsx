@@ -93,7 +93,12 @@ export function Sidebar({
       </nav>
 
       <div className="mt-auto space-y-3">
-        <div className="flex items-center gap-2.5 rounded-xl border border-line-5 bg-bg-3 px-3 py-2.5">
+        <button
+          type="button"
+          onClick={() => onNavigate("accounts")}
+          title="Hesapları yönet"
+          className="flex w-full items-center gap-2.5 rounded-xl border border-line-5 bg-bg-3 px-3 py-2.5 text-left transition hover:border-line-10 hover:bg-bg-5"
+        >
           {activeAccount ? (
             <>
               <SkinFace
@@ -117,10 +122,10 @@ export function Sidebar({
               <p className="text-[10px] uppercase tracking-[0.16em] text-fg-25">
                 Etkin hesap
               </p>
-              <p className="mt-1 text-xs text-fg-40">Hesap yok</p>
+              <p className="mt-1 text-xs text-fg-40">Hesap ekle</p>
             </div>
           )}
-        </div>
+        </button>
         <p className="px-1 text-[10px] text-fg-20">v{version} beta · Windows</p>
       </div>
     </aside>

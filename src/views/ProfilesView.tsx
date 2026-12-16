@@ -39,6 +39,10 @@ type Editor =
 // Surum listesi oturum boyunca onbellekte tutulur; her form acilisinda yeniden indirilmez.
 let versionsCache: VersionInfo[] | null = null;
 
+const RAM_STEP = 512;
+const RAM_MIN = 512;
+const RAM_MAX = 32768;
+
 const LOADERS = [
   { value: "vanilla", label: "Vanilla (mod yok)" },
   { value: "fabric", label: "Fabric" },
@@ -551,10 +555,60 @@ export function ProfilesView({
             </Field>
           )}
 
-          <p className="rounded-lg border border-line-5 bg-bg-2 px-3 py-2 text-[11px] text-fg-35">
-            RAM: {form.memoryMinMb}–{form.memoryMaxMb} MB. Bu değer Ayarlar
-            sayfasındaki bellek ayarından gelir.
-          </p>
+          <div className="rounded-lg border border-line-5 bg-bg-2 px-3 py-3">
+            <p className="text-xs font-medium text-fg-55">
+              Bu profilin RAM ayarı
+            </p>
+            <p className="mt-0.5 text-[11px] text-fg-30">
+              Yeni profiller Ayarlar sayfasındaki değerle başlar. Buradan yalnızca
+              bu profil için değiştirebilirsin.
+            </p>
+            <div className="mt-3 space-y-4">
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-fg-55">Maksimum RAM</span>
+                  <span className="font-mono text-fg-80">
+                    {form.memoryMaxMb} MB
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={RAM_MIN}
+                  max={RAM_MAX}
+                  step={RAM_STEP}
+                  value={form.memoryMaxMb}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    setForm({
+                      ...form,
+                      memoryMaxMb: value,
+                      memoryMinMb: Math.min(form.memoryMinMb, value),
+                    });
+                  }}
+                  className="mt-2 w-full"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-fg-55">Minimum RAM</span>
+                  <span className="font-mono text-fg-80">
+                    {form.memoryMinMb} MB
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={RAM_MIN}
+                  max={Math.max(form.memoryMaxMb, RAM_MIN)}
+                  step={RAM_STEP}
+                  value={form.memoryMinMb}
+                  onChange={(event) =>
+                    setForm({ ...form, memoryMinMb: Number(event.target.value) })
+                  }
+                  className="mt-2 w-full"
+                />
+              </div>
+            </div>
+          </div>
 
           <Field
             label="Java çalışma zamanı"

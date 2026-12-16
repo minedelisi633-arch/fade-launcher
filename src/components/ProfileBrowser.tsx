@@ -363,6 +363,12 @@ export function ProfileBrowser({
                   size="sm"
                   variant={showDownload ? "primary" : "subtle"}
                   icon={<IconDownload className="h-3.5 w-3.5" />}
+                  disabled={isVanillaMod}
+                  title={
+                    isVanillaMod
+                      ? "Vanilla profilde mod kullanılamaz. Fabric, Forge veya NeoForge profili kullanın."
+                      : undefined
+                  }
                   onClick={toggleDownload}
                 >
                   {downloadNoun} indir

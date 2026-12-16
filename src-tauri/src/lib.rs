@@ -161,6 +161,7 @@ pub fn run() {
             commands::system::ping,
             commands::system::app_info,
             commands::system::health_report,
+            commands::system::open_url,
             commands::settings::settings_get,
             commands::settings::settings_save,
             commands::settings::settings_set,

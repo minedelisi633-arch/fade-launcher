@@ -94,6 +94,40 @@ pub fn app_info() -> AppInfo {
     AppInfo::current()
 }
 
+/// Dis baglantiyi varsayilan tarayicida acar. Yalnizca bilinen https adreslerine izin verilir.
+#[tauri::command]
+pub fn open_url(url: String) -> Result<(), AppError> {
+    let trimmed = url.trim();
+    let parsed = reqwest::Url::parse(trimmed)
+        .map_err(|_| AppError::Other("Gecersiz adres".to_string()))?;
+    if parsed.scheme() != "https" {
+        return Err(AppError::Other(
+            "Yalnizca https adresleri acilabilir".to_string(),
+        ));
+    }
+    let allowed = matches!(
+        parsed.host_str(),
+        Some("www.curseforge.com")
+            | Some("curseforge.com")
+            | Some("modrinth.com")
+            | Some("www.modrinth.com")
+            | Some("github.com")
+    );
+    if !allowed {
+        return Err(AppError::Other("Bu adres icin izin yok".to_string()));
+    }
+
+    #[cfg(windows)]
+    {
+        std::process::Command::new("explorer.exe")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|err| AppError::Other(format!("Tarayici acilamadi: {err}")))?;
+    }
+
+    Ok(())
+}
+
 /// Acilista calisan temel kontroller: veritabani surumu, klasor izinleri, sayimlar.
 #[tauri::command]
 pub fn health_report(state: State<'_, AppState>) -> Result<HealthReport, AppError> {

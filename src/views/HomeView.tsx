@@ -135,21 +135,37 @@ export function HomeView({
                   <div className="flex flex-col items-stretch gap-2 sm:items-end">
                     {active.installed ? (
                       <>
-                        <Button
-                          size="lg"
-                          variant="primary"
-                          icon={<IconPlay className="h-5 w-5" />}
-                          disabled={launching === active.id || accounts.length === 0}
-                          className="w-full px-10 sm:w-auto"
-                          onClick={() => onPlay(active.id)}
-                        >
-                          {launching === active.id ? "Başlatılıyor…" : "OYNA"}
-                        </Button>
-                        <p className="text-[11px] text-fg-25">
-                          {accounts.length === 0
-                            ? "Önce Hesaplar sayfasından bir hesap ekleyin."
-                            : `Hesap: ${activeAccount?.name ?? "—"}`}
-                        </p>
+                        {accounts.length === 0 ? (
+                          <>
+                            <Button
+                              size="lg"
+                              variant="primary"
+                              className="w-full px-8 sm:w-auto"
+                              onClick={() => onNavigate("accounts")}
+                            >
+                              Hesap ekle
+                            </Button>
+                            <p className="text-[11px] text-fg-25">
+                              Oynamak için önce bir hesap ekleyin.
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <Button
+                              size="lg"
+                              variant="primary"
+                              icon={<IconPlay className="h-5 w-5" />}
+                              disabled={launching === active.id}
+                              className="w-full px-10 sm:w-auto"
+                              onClick={() => onPlay(active.id)}
+                            >
+                              {launching === active.id ? "Başlatılıyor…" : "OYNA"}
+                            </Button>
+                            <p className="text-[11px] text-fg-25">
+                              Hesap: {activeAccount?.name ?? "—"}
+                            </p>
+                          </>
+                        )}
                       </>
                     ) : (
                       <>
