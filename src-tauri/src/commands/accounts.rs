@@ -263,7 +263,20 @@ pub async fn accounts_refresh(
 pub fn accounts_list(
     state: tauri::State<'_, AppState>,
 ) -> Result<Vec<db::accounts::AccountSummary>, AppError> {
-    state.db.with_conn(db::accounts::list)
+    // Eski Ely.by kayitlarinda skin adresi eksik/bozuk olabilir; guncel dogrudan adrese cevir.
+    let mut list = state.db.with_conn(db::accounts::list)?;
+    for account in &mut list {
+        if account.kind == auth::KIND_ELYBY {
+            let skin = format!("https://skinsystem.ely.by/skins/{}.png", account.name);
+            if account.skin_url.as_deref() != Some(skin.as_str()) {
+                let _ = state
+                    .db
+                    .with_conn(|conn| db::accounts::update_skin_url(conn, &account.id, Some(&skin)));
+                account.skin_url = Some(skin);
+            }
+        }
+    }
+    Ok(list)
 }
 
 /// Cevrimdisi hesap ekler. UUID ad ile deterministik olarak uretilir.

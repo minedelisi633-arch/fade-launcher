@@ -18,6 +18,8 @@ pub struct InstanceSummary {
     pub memory_max_mb: u32,
     pub installed: bool,
     pub last_played_at: Option<String>,
+    /// Profilde en son oynanan dunyanin simgesi (data URL). Veritabaninda tutulmaz.
+    pub icon_url: Option<String>,
 }
 
 /// Yeni profil icin kopyalama girdisi. RAM ve Java secimi ayrıca belirlenir.
@@ -129,6 +131,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<InstanceSummary> {
         memory_max_mb: row.get(8)?,
         installed: row.get::<_, i64>(9)? != 0,
         last_played_at: row.get(10)?,
+        icon_url: None,
     })
 }
 

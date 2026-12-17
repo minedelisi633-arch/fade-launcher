@@ -155,6 +155,14 @@ pub fn update_secret(
     Ok(())
 }
 
+pub fn update_skin_url(conn: &Connection, id: &str, skin_url: Option<&str>) -> Result<(), AppError> {
+    conn.execute(
+        "UPDATE accounts SET skin_url = ?1 WHERE id = ?2",
+        params![skin_url, id],
+    )?;
+    Ok(())
+}
+
 pub fn set_default(conn: &Connection, id: &str) -> Result<(), AppError> {
     if find(conn, id)?.is_none() {
         return Err(AppError::Other("Hesap bulunamadi".to_string()));

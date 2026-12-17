@@ -1,4 +1,6 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
 
 use tauri::State;
 
@@ -10,7 +12,11 @@ use crate::state::AppState;
 
 #[tauri::command]
 pub fn instances_list(state: State<'_, AppState>) -> Result<Vec<InstanceSummary>, AppError> {
-    state.db.with_conn(db::instances::list)
+    let mut list = state.db.with_conn(db::instances::list)?;
+    for item in &mut list {
+        item.icon_url = latest_world_icon(&item.game_directory);
+    }
+    Ok(list)
 }
 
 #[tauri::command]
@@ -18,7 +24,65 @@ pub fn instances_get(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Option<InstanceSummary>, AppError> {
-    state.db.with_conn(|conn| db::instances::find(conn, &id))
+    let mut result = state.db.with_conn(|conn| db::instances::find(conn, &id))?;
+    if let Some(item) = &mut result {
+        item.icon_url = latest_world_icon(&item.game_directory);
+    }
+    Ok(result)
+}
+
+static ICON_CACHE: LazyLock<Mutex<HashMap<String, Option<String>>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Profilde en son oynanan dunyanin simgesini (varsa) data URL olarak dondurur.
+fn latest_world_icon(game_directory: &str) -> Option<String> {
+    // Once dunyayi ve simge dosyasini bul.
+    let saves = std::path::Path::new(game_directory).join("saves");
+    if !saves.is_dir() {
+        return None;
+    }
+    let mut best: Option<(std::time::SystemTime, std::path::PathBuf)> = None;
+    for entry in std::fs::read_dir(&saves).ok()?.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let level = path.join("level.dat");
+        let mtime = if level.is_file() {
+            level.metadata().and_then(|m| m.modified()).ok()
+        } else {
+            path.metadata().and_then(|m| m.modified()).ok()
+        };
+        let Some(mtime) = mtime else {
+            continue;
+        };
+        if best.as_ref().map(|(t, _)| mtime > *t).unwrap_or(true) {
+            best = Some((mtime, path));
+        }
+    }
+    let world = best?.1;
+    let icon = world.join("icon.png");
+    if !icon.is_file() {
+        return None;
+    }
+    let icon_mtime = icon
+        .metadata()
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let cache_key = format!("{}:{}:{}", game_directory, world.display(), icon_mtime);
+    // Basit onbellek.
+    if let Ok(cache) = ICON_CACHE.lock() {
+        if let Some(cached) = cache.get(&cache_key) {
+            return cached.clone();
+        }
+    }
+    let result = crate::commands::files::local_image_data_url(&icon);
+    if let Ok(mut cache) = ICON_CACHE.lock() {
+        cache.insert(cache_key, result.clone());
+    }
+    result
 }
 
 /// Yeni profil kaydi olusturur. Oyun dosyalari ancak `instances_install` ile iner.
@@ -66,7 +130,10 @@ pub fn instances_create(
         .db
         .with_conn(|conn| db::instances::create(conn, &id, &game_dir, &input))
     {
-        Ok(summary) => Ok(summary),
+        Ok(mut summary) => {
+            summary.icon_url = latest_world_icon(&summary.game_directory);
+            Ok(summary)
+        }
         Err(error) => {
             // Yetim klasor birakma: olusturulan klasoru geri al.
             let _ = std::fs::remove_dir_all(&game_dir);
@@ -81,9 +148,11 @@ pub fn instances_update(
     id: String,
     input: InstanceInput,
 ) -> Result<InstanceSummary, AppError> {
-    state
+    let mut summary = state
         .db
-        .with_conn(|conn| db::instances::update(conn, &id, &input))
+        .with_conn(|conn| db::instances::update(conn, &id, &input))?;
+    summary.icon_url = latest_world_icon(&summary.game_directory);
+    Ok(summary)
 }
 
 /// Akilli profil kopyalama.
@@ -181,6 +250,8 @@ pub fn instances_copy(
         }
     }
 
+    let mut created = created;
+    created.icon_url = latest_world_icon(&created.game_directory);
     Ok(created)
 }
 

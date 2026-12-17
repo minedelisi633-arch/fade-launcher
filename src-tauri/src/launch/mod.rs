@@ -169,6 +169,19 @@ pub async fn start(app: AppHandle, instance_id: &str) -> Result<LaunchResult, Ap
         "oyun baslatildi"
     );
 
+    // Oyun acilinca launcher davranisi.
+    match settings_value.launch_behavior.as_str() {
+        "close" => {
+            app.exit(0);
+        }
+        "minimize" => {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.minimize();
+            }
+        }
+        _ => {}
+    }
+
     Ok(LaunchResult {
         pid,
         instance: instance.name,

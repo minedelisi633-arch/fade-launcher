@@ -17,8 +17,6 @@ use crate::state::AppState;
 
 /// Ely.by yggdrasil (Mojang uyumlu) kimlik dogrulama adresi.
 pub const ELYBY_AUTH_URL: &str = "https://authserver.ely.by/auth";
-/// Ely.by oturum profili (skin dokusu buradan gelir).
-const ELYBY_SESSION_URL: &str = "https://authserver.ely.by/session/profile";
 /// Ely.by authlib-injector API kok adresi.
 pub const ELYBY_INJECTOR_URL: &str = "https://account.ely.by/api/authlib-injector";
 /// authlib-injector surum/indirme API'si.
@@ -150,7 +148,10 @@ pub async fn refresh_elyby(state: &AppState, id: &str) -> Result<Account, AppErr
         .map_err(|err| AppError::Other(format!("Hesap yazilamadi: {err}")))?;
     let secret = crypto::protect(&json)?;
     state.db.with_conn(|conn| {
-        db::accounts::update_secret(conn, id, &secret, &refreshed.name, &refreshed.uuid)
+        db::accounts::update_secret(conn, id, &secret, &refreshed.name, &refreshed.uuid)?;
+        let skin = format!("https://skinsystem.ely.by/skins/{}.png", refreshed.name);
+        db::accounts::update_skin_url(conn, id, Some(&skin))?;
+        Ok(())
     })?;
 
     Ok(refreshed)
@@ -197,36 +198,14 @@ pub async fn elyby_login(
         .map_err(|error| AppError::Minecraft(format!("Ely.by girisi basarisiz: {error}")))?;
 
     account.meta = AccountMeta::offline(AccountType::Mojang, true);
-    let skin = elyby_skin(state, &account.uuid).await;
+    // Ely.by skin dokusu: skinsystem.ely.by uzerinden dogrudan erisilir.
+    let skin = Some(format!(
+        "https://skinsystem.ely.by/skins/{}.png",
+        account.name
+    ));
     Ok((account, skin))
 }
 
-/// Ely.by oturum profilinden skin adresini okur.
-async fn elyby_skin(state: &AppState, uuid: &str) -> Option<String> {
-    let url = format!("{ELYBY_SESSION_URL}/{uuid}");
-    let response = state.modrinth.get(&url).send().await.ok()?;
-    if !response.status().is_success() {
-        return None;
-    }
-    let text = response.text().await.ok()?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let properties = value.get("properties")?.as_array()?;
-    let textures = properties
-        .iter()
-        .find(|item| item.get("name").and_then(|n| n.as_str()) == Some("textures"))?;
-    let encoded = textures.get("value")?.as_str()?;
-    let decoded = base64_decode(encoded)?;
-    let decoded: serde_json::Value = serde_json::from_slice(&decoded).ok()?;
-    decoded
-        .pointer("/textures/SKIN/url")
-        .and_then(|url| url.as_str())
-        .map(str::to_string)
-}
-
-fn base64_decode(value: &str) -> Option<Vec<u8>> {
-    use base64::Engine;
-    base64::engine::general_purpose::STANDARD.decode(value).ok()
-}
 
 #[derive(Debug, Clone, Deserialize)]
 struct InjectorRelease {

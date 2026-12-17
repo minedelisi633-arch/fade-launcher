@@ -107,12 +107,21 @@ export function HomeView({
               <div className="relative">
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-5">
-                    <div
-                      className={`grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${gradientFor(active.name)} text-[22px] text-white shadow-lg`}
-                      aria-hidden="true"
-                    >
-                      {initials(active.name)}
-                    </div>
+                    {active.iconUrl ? (
+                      <img
+                        src={active.iconUrl}
+                        alt=""
+                        className="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-lg"
+                        style={{ imageRendering: "pixelated" }}
+                      />
+                    ) : (
+                      <div
+                        className={`grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${gradientFor(active.name)} text-[22px] text-white shadow-lg`}
+                        aria-hidden="true"
+                      >
+                        {initials(active.name)}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-[0.18em] text-fg-30">
                         Seçili profil
@@ -258,11 +267,20 @@ export function HomeView({
                       key={instance.id}
                       className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                     >
-                      <div
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${gradientFor(instance.name)} text-xs font-bold text-white`}
-                      >
-                        {initials(instance.name)}
-                      </div>
+                      {instance.iconUrl ? (
+                        <img
+                          src={instance.iconUrl}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                          style={{ imageRendering: "pixelated" }}
+                        />
+                      ) : (
+                        <div
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${gradientFor(instance.name)} text-xs font-bold text-white`}
+                        >
+                          {initials(instance.name)}
+                        </div>
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-fg-85">
                           {instance.name}

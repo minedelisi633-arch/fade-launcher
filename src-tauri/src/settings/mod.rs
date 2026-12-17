@@ -28,10 +28,17 @@ pub struct LauncherSettings {
     /// Veritabanina yazilir; `load` donusunde bosaltilir, arayuze gitmez.
     #[serde(default)]
     pub curseforge_api_key_sealed: String,
+    /// Oyun baslatilinca launcher davranisi: "minimize", "close" veya "keep".
+    #[serde(default = "default_launch_behavior")]
+    pub launch_behavior: String,
 }
 
 fn default_true() -> bool {
     true
+}
+
+fn default_launch_behavior() -> String {
+    "minimize".to_string()
 }
 
 impl Default for LauncherSettings {
@@ -47,6 +54,7 @@ impl Default for LauncherSettings {
             show_console_on_exit: true,
             curseforge_api_key: String::new(),
             curseforge_api_key_sealed: String::new(),
+            launch_behavior: "minimize".to_string(),
         }
     }
 }
@@ -72,6 +80,9 @@ impl LauncherSettings {
         ) {
             return Err(AppError::Other("Gecersiz tema".to_string()));
         }
+        if !matches!(self.launch_behavior.as_str(), "minimize" | "close" | "keep") {
+            return Err(AppError::Other("Gecersiz baslatma davranisi".to_string()));
+        }
         Ok(())
     }
 }
@@ -88,6 +99,7 @@ pub fn defaults(download_dir: &str) -> LauncherSettings {
         show_console_on_exit: true,
         curseforge_api_key: String::new(),
         curseforge_api_key_sealed: String::new(),
+        launch_behavior: "minimize".to_string(),
     }
 }
 
@@ -146,11 +158,6 @@ pub fn load(db: &Database, default_download_dir: &str) -> Result<LauncherSetting
                 }
             }
         }
-        // Cozulemeyen sifreli anahtar korunur; save() bos degerle anahtari silmez.
-        // (Bos duz anahtar + gelen sealed alan korunurken load ile imkansizdir;
-        // sealed korunmasi asagidaki iki yoldan olur.)
-        // `current` zaten sealed bosaltilmadan donuyor; bkz. asagisi.
-
 
         Ok(value)
     })

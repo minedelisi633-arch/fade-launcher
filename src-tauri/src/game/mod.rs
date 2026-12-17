@@ -43,6 +43,7 @@ pub struct ExitInfo {
     pub duration_secs: u64,
     pub log_path: String,
     pub crash_report: Option<String>,
+    pub crash_summary: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -298,6 +299,20 @@ pub fn spawn(
             state.game.remove(&wait_instance);
 
             let crash = find_latest_crash(&wait_app, &wait_instance);
+            let crash_summary = crash
+                .as_ref()
+                .and_then(summarize_crash)
+                .or_else(|| {
+                    std::fs::read_to_string(&wait_log).ok().and_then(|text| {
+                        text.lines()
+                            .rev()
+                            .find(|line| {
+                                let upper = line.to_ascii_uppercase();
+                                upper.contains("ERROR") || upper.contains("EXCEPTION")
+                            })
+                            .map(|line| line.trim().chars().take(240).collect())
+                    })
+                });
             let info = ExitInfo {
                 instance_id: wait_instance.clone(),
                 code,
@@ -306,6 +321,7 @@ pub fn spawn(
                 duration_secs: duration,
                 log_path: wait_log.display().to_string(),
                 crash_report: crash.map(|path| path.display().to_string()),
+                crash_summary,
             };
 
             state.game.set_exit(info.clone());
@@ -315,6 +331,21 @@ pub fn spawn(
                 code = ?code,
                 "oyun kapandi"
             );
+
+            // Son oyun kapandiginda launcher arka plandan geri cikarilir.
+            let still_running = state.game.running_list();
+            if still_running.is_empty() {
+                let behavior = crate::settings::load(&state.db, &state.paths.downloads_display())
+                    .map(|value| value.launch_behavior)
+                    .unwrap_or_else(|_| "minimize".to_string());
+                if behavior == "minimize" {
+                    if let Some(window) = wait_app.get_webview_window("main") {
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
+                }
+            }
             return;
         }
     });
@@ -353,6 +384,25 @@ fn read_stream<R: std::io::Read + Send + 'static>(
         app.state::<AppState>().game.push_line(payload.clone());
         let _ = app.emit(LOG_EVENT, payload);
     }
+}
+
+/// Crash raporundan kisa bir ozet cikarir (ilk aciklama satiri).
+fn summarize_crash(path: &std::path::PathBuf) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix("Description:") {
+            let value = rest.trim();
+            if !value.is_empty() {
+                return Some(value.chars().take(240).collect());
+            }
+        }
+    }
+    // Description yoksa ilk bos olmayan satiri kullan.
+    text.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .map(|line| line.chars().take(240).collect())
 }
 
 /// Oyun klasorundeki en yeni crash raporunu bulur.

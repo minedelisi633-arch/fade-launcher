@@ -49,7 +49,7 @@ pub struct FolderEntry {
     pub display_name: Option<String>,
 }
 
-fn local_image_data_url(path: &Path) -> Option<String> {
+pub(crate) fn local_image_data_url(path: &Path) -> Option<String> {
     use base64::Engine;
 
     let extension = path.extension()?.to_str()?.to_ascii_lowercase();

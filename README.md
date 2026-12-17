@@ -1,19 +1,19 @@
 # Fade Launcher
 
-![Sürüm](https://img.shields.io/badge/sürüm-0.2.2%20beta-5da032)
+![Sürüm](https://img.shields.io/badge/sürüm-0.2.3%20beta-5da032)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-0078d4)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24c8db)
 ![React](https://img.shields.io/badge/React-19-61dafb)
 
 Modern, hızlı ve sade bir Minecraft launcher'ı. Windows için Rust (Tauri) ve React ile yazıldı.
 
-> Beta sürümü: şu an 0.2.2. Hataları bildirirseniz düzeltmeye devam ediyorum.
+> Beta sürümü: şu an 0.2.3. Hataları bildirirseniz düzeltmeye devam ediyorum.
 
 ## İndir
 
 En son sürümü indir ve çalıştır:
 
-**[Fade Launcher 0.2.2 (Windows)](https://github.com/minedelisi633-arch/fade-launcher/releases/latest/download/Fade-Launcher_0.2.2_x64-setup.exe)**
+**[Fade Launcher 0.2.3 (Windows)](https://github.com/minedelisi633-arch/fade-launcher/releases/latest/download/Fade-Launcher_0.2.3_x64-setup.exe)**
 
 Kurulum dosyası, uygulamayı bu sürümden sonra kendiliğinden günceller. Yeni sürüm çıktığında
 uygulama açılırken arka planda indirir ve kurar; tekrar setup indirmene gerek kalmaz.
@@ -99,7 +99,7 @@ Bu bir yanlış alarmdır. İmzasız NSIS kurulum dosyalarında SecureAge'ın bu
 bilinen bir sorundur. Dosya kendi kaynak kodumuzdan yerelde derlenir; kurulum dosyasına
 ek bir bileşen eklenmez.
 
-İndirdiğin dosyanın doğru olduğunu SHA-256 ile kontrol edebilirsin (0.2.2):
+İndirdiğin dosyanın doğru olduğunu SHA-256 ile kontrol edebilirsin (0.2.3):
 
 ```
 49b6bcbed945e71bf1e485f5b384d2b4bf43d3bb394bfc8bd24f17cc5879eac4
@@ -108,7 +108,7 @@ ek bir bileşen eklenmez.
 PowerShell'de kontrol:
 
 ```powershell
-Get-FileHash "Fade Launcher_0.2.2_x64-setup.exe" -Algorithm SHA256
+Get-FileHash "Fade Launcher_0.2.3_x64-setup.exe" -Algorithm SHA256
 ```
 
 ## Geliştirme

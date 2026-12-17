@@ -52,6 +52,7 @@ export interface InstanceSummary {
   memoryMaxMb: number;
   installed: boolean;
   lastPlayedAt: string | null;
+  iconUrl: string | null;
 }
 
 export interface AccountSummary {
@@ -138,6 +139,7 @@ export interface LauncherSettings {
   activeInstance: string | null;
   microsoftClientId: string;
   showConsoleOnExit: boolean;
+  launchBehavior: string;
   curseforgeApiKey: string;
 }
 
@@ -201,6 +203,7 @@ export interface GameExit {
   durationSecs: number;
   logPath: string;
   crashReport: string | null;
+  crashSummary: string | null;
 }
 
 export interface RunningGame {

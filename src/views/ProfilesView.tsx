@@ -308,12 +308,21 @@ export function ProfilesView({
                 className="flex cursor-pointer flex-col rounded-2xl border border-line-5 bg-bg-3 p-4 text-left transition hover:border-line-10 hover:bg-bg-5"
               >
                 <div className="flex items-start gap-3">
-                  <div
-                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${gradientFor(instance.name)} text-sm font-bold text-white`}
-                    aria-hidden="true"
-                  >
-                    {initials(instance.name)}
-                  </div>
+                  {instance.iconUrl ? (
+                    <img
+                      src={instance.iconUrl}
+                      alt=""
+                      className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                      style={{ imageRendering: "pixelated" }}
+                    />
+                  ) : (
+                    <div
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${gradientFor(instance.name)} text-sm font-bold text-white`}
+                      aria-hidden="true"
+                    >
+                      {initials(instance.name)}
+                    </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-fg-strong">
                       {instance.name}

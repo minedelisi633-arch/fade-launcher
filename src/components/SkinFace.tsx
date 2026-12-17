@@ -28,7 +28,7 @@ export function SkinFace({
   const [drawn, setDrawn] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
-  const texture = skinUrl ? skinUrl.replace(/^http:/i, "https:") : null;
+  const texture = skinUrl ? skinUrl : null;
   const headsUrl =
     !texture && uuid && kind && kind !== "offline"
       ? `https://mc-heads.net/avatar/${uuid}/${Math.min(128, Math.round(size * 2))}`

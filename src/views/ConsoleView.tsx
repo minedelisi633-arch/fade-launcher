@@ -365,6 +365,9 @@ export function ConsoleView({
           </Badge>
           <span>Çıkış kodu: {exit.code ?? "bilinmiyor"}</span>
           <span>Süre: {formatDuration(exit.durationSecs)}</span>
+          {exit.crashSummary && (
+            <span className="truncate text-fg-50">Özet: {exit.crashSummary}</span>
+          )}
           {exit.crashReport && (
             <span className="truncate text-fg-50">Crash: {exit.crashReport}</span>
           )}

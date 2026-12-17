@@ -155,6 +155,23 @@ pub fn run() {
 
             app.manage(state);
             spawn_auto_update(app.handle().clone());
+
+            // Sistem tepsisi: pencere gizlendiginde geri getirmek icin.
+            let tray_handle = app.handle().clone();
+            if let Some(icon) = app.default_window_icon().cloned() {
+                let _ = tauri::tray::TrayIconBuilder::new()
+                    .icon(icon)
+                    .on_tray_icon_event(move |_tray, event| {
+                        if let tauri::tray::TrayIconEvent::Click { .. } = event {
+                            if let Some(window) = tray_handle.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.unminimize();
+                                let _ = window.set_focus();
+                            }
+                        }
+                    })
+                    .build(app);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

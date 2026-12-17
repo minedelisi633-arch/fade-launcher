@@ -119,6 +119,33 @@ export function SettingsView({
     setForm({ ...form, downloadDir: health.paths.downloads });
   }
 
+  function exportSettings() {
+    if (!form) return;
+    const blob = new Blob([JSON.stringify(form, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fade-launcher-settings.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function importSettings(file: File) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as Partial<LauncherSettings>;
+        setForm((current) => (current ? { ...current, ...parsed } : current));
+      } catch {
+        setError("Ayarlar dosyası okunamadı.");
+        setStatus("error");
+      }
+    };
+    reader.readAsText(file);
+  }
+
   if (!form) {
     return (
       <PageShell title="Ayarlar" subtitle="Launcher ayarlarını yönetin.">
@@ -318,6 +345,27 @@ export function SettingsView({
                 </span>
               </span>
             </label>
+
+            <div className="mt-4">
+              <label className="block text-xs text-fg-55" htmlFor="launch-behavior">
+                Oyun açılınca launcher
+              </label>
+              <select
+                id="launch-behavior"
+                className="mt-1 w-full rounded-lg border border-line-5 bg-bg-2 px-3 py-2 text-xs text-fg-70"
+                value={form.launchBehavior || "minimize"}
+                onChange={(event) =>
+                  setForm({ ...form, launchBehavior: event.target.value })
+                }
+              >
+                <option value="minimize">Arka plana al (önerilen)</option>
+                <option value="close">Kapat</option>
+                <option value="keep">Açık bırak</option>
+              </select>
+              <p className="mt-1 text-[11px] text-fg-25">
+                "Arka plana al" seçeneğinde oyun kapanınca launcher geri gelir.
+              </p>
+            </div>
           </Card>
 
           <Card className="p-6">
@@ -357,6 +405,24 @@ export function SettingsView({
                 {health?.writable ? "Yazılabilir" : "Kontrol edilemedi"}
               </Badge>
               {health && <Badge>Şema v{health.database.schemaVersion}</Badge>}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button size="sm" variant="ghost" onClick={exportSettings}>
+                Ayarları dışa aktar
+              </Button>
+              <label className="inline-flex cursor-pointer items-center rounded-lg border border-line-5 bg-bg-2 px-3 py-1.5 text-xs text-fg-60 hover:border-line-15">
+                Ayarları içe aktar
+                <input
+                  type="file"
+                  accept="application/json"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) importSettings(file);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
             </div>
           </Card>
 
